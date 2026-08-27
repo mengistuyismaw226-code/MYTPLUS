@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MYT Plus - Tech & Online Tips</title>
+    <style>
+        :root {
+            --bg-color: #0b1329;
+            --card-bg: rgba(18, 28, 58, 0.75);
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-color: #e2e8f0;
+            --border-color: rgba(212, 175, 55, 0.3);
+            --header-bg: rgba(11, 19, 41, 0.85);
+        }
+
+        .light-mode {
+            --bg-color: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --gold: #b8860b;
+            --gold-light: #d4af37;
+            --text-color: #1e293b;
+            --border-color: rgba(184, 134, 11, 0.3);
+            --header-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            perspective: 1000px;
+        }
+
+        /* ጀርባ ላይ የሚታይ የብርሃን ነጸብራቅ */
+        .bg-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, rgba(11, 19, 41, 0) 70%);
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: -1;
+            border-radius: 50%;
+        }
+
+        /* ናቪጌሽን ባር */
+        nav {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+        }
+
+        .nav-links button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .nav-links button:hover, .nav-links button.active {
+            color: var(--gold);
+            background: var(--border-color);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .mode-toggle, .search-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--gold);
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* ዋና ማዕከል */
+        .main-container {
+            max-width: 1100px;
+            width: 100%;
+            padding: 30px 20px;
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        /* የፍለጋ መስክ */
+        .search-box {
+            margin: 20px auto;
+            max-width: 500px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-color);
+            outline: none;
+        }
+
+        /* ግሪድ እና 3D ካርዶች */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-8px) rotateX(4deg) rotateY(4deg);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15);
+            border-color: var(--gold);
+        }
+
+        .card h3 {
+            color: var(--gold);
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .btn-gold {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 16px;
+            background: var(--gold);
+            color: #0b1329;
+            font-weight: bold;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn-gold:hover {
+            opacity: 0.85;
+        }
+
+        /* ካልኩሌተር ክፍል */
+        .calc-box {
+            max-width: 400px;
+            margin: 20px auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .calc-box input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 5px;
+        }
+
+        /* ፉተር */
+        footer {
+            margin-top: auto;
+            padding: 25px;
+            text-align: center;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            width: 100%;
+            background: var(--header-bg);
+        }
+
+        footer span {
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <!-- ናቪጌሽን -->
+    <nav>
+        <div class="logo">MYT Plus</div>
+        <ul class="nav-links">
+            <li><button class="tab-btn active" onclick="switchTab(event, 'home')">መነሻ</button></li>
+            <li><button class="tab-btn" onclick="switchTab(event, 'tips')">ቴክ ቲፖች</button></li>
+            <li><button class="tab-btn" onclick="switchTab(event, 'about')">ስለ እኛ</button></li>
+        </ul>
+        <div class="actions">
+            <button class="mode-toggle" onclick="toggleMode()">🌓</button>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        
+        <!-- ሆም ታብ -->
+        <div id="home" class="tab-content active">
+            <header>
+                <h1>MYT Plus</h1>
+                <p>የዘመናዊ ቴክኖሎጂ፣ ኦንላይን ስራዎች እና ዲጂታል ፈጠራዎች መግቢያ</p>
+            </header>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="የምትፈልጉትን ርዕስ ፈልጉ..." onkeyup="searchCards()">
+            </div>
+
+            <div class="grid" id="cardsGrid">
+                <div class="card" data-title="ደህንነት">
+                    <div class="icon">🔒</div>
+                    <h3>የኦንላይን ደህንነት</h3>
+                    <p>አካውንቶችዎን ከጠላፊዎች ለመጠበቅ ጠንካራ የይለፍ ቃሎችን እና 2FA አጠቃቀምን ይማሩ።</p>
+                    <a href="#" class="btn-gold">ተጨማሪ አንብብ</a>
+                </div>
+                <div class="card" data-title="ፍጥነት">
+                    <div class="icon">⚡</div>
+                    <h3>ፈጣን ቴክኒኮች</h3>
+                    <p>የመሳሪያዎን አፈጻጸም እና ፍጥነት በከፍተኛ ደረጃ የሚጨምሩ ቀላል ዘዴዎች።</p>
+                    <a href="#" class="btn-gold">ተጨማሪ አንብብ</a>
+                </div>
+                <div class="card" data-title="ኦንላይን ስራ">
+                    <div class="icon">💡</div>
+                    <h3>ዲጂታል ንግድ</h3>
+                    <p>ከቤት ሆኖ በኦንላይን ገንዘብ ማግኘት የሚቻልባቸው ታማኝ መንገዶች እና ስልቶች።</p>
+                    <a href="#" class="btn-gold">ተጨማሪ አንብብ</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ቴክ ቲፖች ታብ -->
+        <div id="tips" class="tab-content">
+            <header>
+                <h1>ልዩ የቴክኖሎጂ ቲፖች</h1>
+                <p>ዕለት ተዕለት ሊረዱዎት የሚችሉ አጫጭር መፍትሄዎች</p>
+            </header>
+            <div class="calc-box">
+                <h3>ፈጣን ካልኩሌተር (Tool)</h3>
+                <input type="number" id="num1" placeholder="ቁጥር 1 ያስገቡ">
+                <input type="number" id="num2" placeholder="ቁጥር 2 ያስገቡ">
+                <button class="btn-gold" onclick="calculateSum()">ደምር</button>
+                <p id="calcResult" style="margin-top: 10px; font-weight: bold; color: var(--gold);"></p>
+            </div>
+        </div>
+
+        <!-- ስለ እኛ ታብ -->
+        <div id="about" class="tab-content">
+            <header>
+                <h1>ስለ MYT Plus</h1>
+                <p>የብራንድዎ አስተማማኝ አጋር</p>
+            </header>
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div class="icon">🚀</div>
+                <h3>የእኛ ዓላማ</h3>
+                <p>MYT Plus ጥራት ያለው የቴክኖሎጂ መረጃዎችን፣ የኦንላይን ስራ ግንዛቤዎችን እና ጠቃሚ የሞባይል ቲፖችን ለአንባብያን ለማድረስ የተቋቋመ ዲጂታል መድረክ ነው።</p>
+                <div style="margin-top: 20px;">
+                    <a href="https://t.me/" target="_blank" class="btn-gold">ቴሌግራም ቻናላችን</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 <span>MYT Plus</span>. መብቱ በህግ የተጠበቀ ነው።</p>
+    </footer>
+
+    <script>
+        // ታብ መቀያየሪያ ስክሪፕት
+        function switchTab(event, tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // የጨለማ እና ብሩህ ሁነታ መቀየሪያ
+        function toggleMode() {
+            document.body.classList.toggle('light-mode');
+        }
+
+        // የፍለጋ ተግባር
+        function searchCards() {
+            let query = document.getElementById('searchInput').value.toLowerCase();
+            let cards = document.querySelectorAll('#cardsGrid .card');
+
+            cards.forEach(card => {
+                let title = card.getAttribute('data-title').toLowerCase();
+                if (title.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // የካልኩሌተር ፋንክሽን
+        function calculateSum() {
+            let n1 = parseFloat(document.getElementById('num1').value) || 0;
+            let n2 = parseFloat(document.getElementById('num2').value) || 0;
+            let res = n1 + n2;
+            document.getElementById('calcResult').innerText = "ውጤት: " + res;
+        }
+    </script>
+</body>
+</html>
